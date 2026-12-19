@@ -85,8 +85,18 @@
     { id: 'busy',   title: 'עמוס',  subtitle: 'כביש ראשי / כיכר / צמחייה', kScene: 1.50, kSmart: 0.90, recommended: false }
   ];
 
+  // H.265 saves ~35% over plain H.264. When a smart codec is already active,
+  // both remove much of the same redundancy, so the extra H.265 saving shrinks.
   const CODEC_FACTOR = { 'H.264': 1.00, 'H.265': 0.65 };
+  const CODEC_FACTOR_WITH_SMART = { 'H.264': 1.00, 'H.265': 0.75 };
   const NIGHT_FACTOR = { premium: 1.20, standard: 1.40, basic: 1.70 };
+  // Smart codecs suppress low-light noise (Axis reports very large Zipstream
+  // savings in dark scenes), so only half of the night increase remains.
+  const SMART_NIGHT_SHARE = 0.5;
+  // Bitrate grows slower than pixel count: larger frames compress better per pixel.
+  const REF_PIXELS = 1920 * 1080;
+  const REF_MBPS = (REF_PIXELS * 25 * 0.065) / 1_000_000; // 1080p, 25 fps, H.264, medium scene
+  const PIXEL_EXPONENT = 0.8;
   const SENSOR_TIER_HEB = { premium: 'פרימיום', standard: 'סטנדרטי', basic: 'בסיסי' };
 
   const KNOWN_BRANDS = ['Axis', 'Hikvision', 'Hanwha', 'Wisenet', 'Dahua', 'Provision-ISR', 'Provision', 'Uniview', 'UNV', 'Bosch', 'Avigilon', 'Pelco', 'Vivotek', 'Ubiquiti', 'Reolink'];
@@ -103,6 +113,8 @@
   let activeSceneId = 'medium';
   let cameraCount = 1;
   let retentionDays = 30;
+  let nightHours = 12;       // hours per day the camera runs in night/IR mode
+  let recordingPercent = 100; // 100 = continuous; lower = motion/event recording
 
   /* ------------------------------------------------------------------------
      DOM references (looked up once)
@@ -169,6 +181,8 @@
     editFps: $('editFps'),
     editSensorTier: $('editSensorTier'),
     editMaxBitrate: $('editMaxBitrate'),
+    editNightHours: $('editNightHours'),
+    editRecordPercent: $('editRecordPercent'),
     editSmartToggle: $('editSmartToggle'),
     editSmartName: $('editSmartName')
   };
@@ -294,11 +308,13 @@
     const H = Math.max(240, Number(selectedHeight) || 1080);
     const fps = Math.max(1, Math.min(60, Number(spec.fps) || 25));
 
-    const base = (W * H * 25 * 0.065) / 1_000_000;
+    const base = REF_MBPS * Math.pow((W * H) / REF_PIXELS, PIXEL_EXPONENT);
     const fpsFactor = Math.pow(fps / 25, 0.65);
-    const kCodec = CODEC_FACTOR[selectedCodec] || 1.00;
-    const kSmart = spec.hasSmartCompression ? scene.kSmart : 1.00;
-    const kNight = NIGHT_FACTOR[spec.sensorTier] || 1.40;
+    const smart = Boolean(spec.hasSmartCompression);
+    const kCodec = (smart ? CODEC_FACTOR_WITH_SMART : CODEC_FACTOR)[selectedCodec] || 1.00;
+    const kSmart = smart ? scene.kSmart : 1.00;
+    const kNightRaw = NIGHT_FACTOR[spec.sensorTier] || 1.40;
+    const kNight = smart ? 1 + (kNightRaw - 1) * SMART_NIGHT_SHARE : kNightRaw;
 
     let dayMbps = base * fpsFactor * kCodec * kSmart * scene.kScene;
     let nightMbps = dayMbps * kNight;
@@ -315,10 +331,12 @@
       nightMbps = Math.min(nightMbps, maxCap);
     }
 
-    const avg24hMbps = (dayMbps + nightMbps) / 2;
+    const nightShare = Math.max(0, Math.min(24, nightHours)) / 24;
+    const avg24hMbps = dayMbps * (1 - nightShare) + nightMbps * nightShare;
     const subStreamMbps = Math.min(0.5, avg24hMbps * 0.35);
-    const peakNetMbps = (nightMbps * 1.6 + subStreamMbps) * 1.12;
-    const storagePerDayGB = avg24hMbps * 10.8; // Mbps × 86,400 s ÷ 8 ÷ 1,000
+    const peakNetMbps = (Math.max(dayMbps, nightMbps) * 1.6 + subStreamMbps) * 1.12;
+    // Mbps × 86,400 s ÷ 8 ÷ 1,000 = 10.8 GB per day, scaled by the share of time recorded
+    const storagePerDayGB = avg24hMbps * 10.8 * (Math.max(1, Math.min(100, recordingPercent)) / 100);
 
     return { dayMbps, nightMbps, avg24hMbps, peakNetMbps, storagePerDayGB };
   }
@@ -497,6 +515,28 @@
     return pages.join('\n');
   }
 
+  // Finds the encoder's bitrate ceiling in datasheet text. Skips network port
+  // speeds ("10/100 Mbps", "100Base-TX", "Gigabit Ethernet") and prefers values
+  // written next to "bit rate" (e.g. "Bit rate: 32 Kbps to 16 Mbps").
+  function findMaxBitrateMbps(text) {
+    const candidates = [];
+    const re = /(\d{1,5}(?:\.\d+)?)\s*(M|K)\s*(?:bps|bit\/s|b\/s)\b/gi;
+    for (const m of text.matchAll(re)) {
+      const before = text.slice(Math.max(0, m.index - 60), m.index);
+      const after = text.slice(m.index, m.index + m[0].length + 40);
+      if (/\/\s*$/.test(before)) continue; // second number of "10/100 Mbps"
+      if (/ethernet|base-?t|rj-?45|network\s*(?:port|interface)|\blan\b|10\/100|wi-?fi|802\.11/i.test(before.slice(-40) + after)) continue;
+      const mbps = m[2].toUpperCase() === 'K' ? parseFloat(m[1]) / 1000 : parseFloat(m[1]);
+      if (!(mbps >= 2 && mbps <= 100)) continue;
+      const nearBitrate = /bit\s*-?rate|bitrate|stream|video\s*compression|קצב/i.test(before);
+      candidates.push({ mbps, nearBitrate });
+    }
+    if (!candidates.length) return null;
+    const preferred = candidates.filter(c => c.nearBitrate);
+    const pool = preferred.length ? preferred : candidates;
+    return Math.max(...pool.map(c => c.mbps));
+  }
+
   function parseSpecLocally(rawText, fileName = '') {
     const text = rawText || '';
 
@@ -566,12 +606,7 @@
     }
 
     // 6. Max bitrate (Mbps)
-    let maxBitrateMbps = null;
-    const mbpsMatch = text.match(/(\d{1,2}(?:\.\d+)?)\s*Mbps\b/i);
-    if (mbpsMatch) {
-      const v = parseFloat(mbpsMatch[1]);
-      if (v >= 2 && v <= 100) maxBitrateMbps = v;
-    }
+    const maxBitrateMbps = findMaxBitrateMbps(text);
 
     // 7. Manufacturer & model
     let manufacturer = '';
@@ -918,6 +953,16 @@
       const v = parseFloat(e.target.value);
       currentSpec.maxBitrateMbps = (!isNaN(v) && v > 0) ? v : null;
       renderSummary();
+    });
+    dom.editNightHours.addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      nightHours = isNaN(v) ? 12 : Math.max(0, Math.min(24, v));
+      if (currentSpec) renderSummary();
+    });
+    dom.editRecordPercent.addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      recordingPercent = isNaN(v) ? 100 : Math.max(1, Math.min(100, v));
+      if (currentSpec) renderSummary();
     });
     dom.editSmartToggle.addEventListener('change', e => {
       if (!currentSpec) return;

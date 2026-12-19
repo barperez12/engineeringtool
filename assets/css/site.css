@@ -573,13 +573,15 @@ input[type="range"]:focus-visible { box-shadow: 0 0 0 3px var(--accent-ring); }
 }
 
 /* Sliders run left→right (low→high) to match their numeric scale, also on RTL pages */
-.slider-track { display: flex; flex-direction: column; gap: 4px; direction: ltr; }
+.slider-track { display: flex; flex-direction: column; gap: 4px; direction: rtl; }
+/* Scale labels follow the slider (minimum on the right); each label keeps "60W" reading order */
+.slider-scale span { direction: ltr; unicode-bidi: isolate; }
 
 .slider-scale {
   display: flex;
   justify-content: space-between;
   padding-inline: 2px;
-  direction: ltr;
+  direction: rtl;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--faint);
