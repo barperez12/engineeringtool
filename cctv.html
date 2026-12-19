@@ -3,1389 +3,329 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>מחשבון רוחב פס ואחסון | CCTV</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Heebo -->
+  <title>מחשבון רוחב פס ואחסון למצלמות | Engineering Toolbox</title>
+  <meta name="description" content="מעלים דאטאשיט של מצלמת אבטחה ומקבלים רוחב פס ממוצע, רוחב פס שיא ונפח אחסון לפי מספר מצלמות וימי הקלטה." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230f172a'/%3E%3Cpath transform='translate(4 4) scale(.67)' d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- PDF.js for local client-side PDF parsing fallback -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Heebo', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
-
-  <style>
-    body {
-      font-family: 'Heebo', system-ui, -apple-system, sans-serif;
-      background-color: #0b1120;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.10), transparent 36%),
-        radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.06), transparent 36%);
-      color: #f8fafc;
-    }
-
-    /* Hide number input arrows for cleaner numeric boxes */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
-
-    /* Clean details chevron rotation */
-    details[open] summary .chevron-icon {
-      transform: rotate(180deg);
-    }
-
-    /* Executive Print Stylesheet */
-    @media print {
-      body {
-        background: #ffffff !important;
-        background-image: none !important;
-        color: #0f172a !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-card {
-        background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
-        color: #0f172a !important;
-        box-shadow: none !important;
-      }
-      .print-muted {
-        color: #475569 !important;
-      }
-      .print-accent {
-        color: #1d4ed8 !important;
-      }
-      .print-row-highlight {
-        background-color: #f1f5f9 !important;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="./assets/css/site.css" />
+  <script src="./assets/js/cctv.js" defer></script>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-blue-500/30 selection:text-blue-100">
-
-  <!-- Slim Top Navigation Bar -->
-  <nav class="w-full border-b border-[#1e293b]/80 bg-[#0b1120]/80 backdrop-blur-md sticky top-0 z-30 no-print">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-      <a href="./index.html" class="inline-flex items-center gap-2 text-sm font-medium text-slate-400 hover:text-slate-100 transition-colors">
-        <span>→ חזרה לפורטל כלי התכנון</span>
+<body data-tool="cctv">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="Engineering Toolbox — דף הבית">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </span>
+        <span class="brand-text"><strong>Engineering Toolbox</strong><small>כלי תכנון והנדסה</small></span>
       </a>
-
-      <button
-        type="button"
-        id="openApiModalBtn"
-        title="הגדרות מפתח Gemini API"
-        aria-label="הגדרות מפתח API"
-        class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition-colors relative"
-      >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span id="apiKeyDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400"></span>
-      </button>
+      <nav class="site-nav" aria-label="ניווט ראשי">
+        <a href="./index.html">דף הבית</a>
+        <a href="./solar.html">מתכנן סולארי</a>
+        <a href="./cctv.html" aria-current="page">מחשבון מצלמות</a>
+      </nav>
     </div>
-  </nav>
+  </header>
 
-  <!-- Inline Notification Banner (No alert() used) -->
-  <div id="messageBanner" class="hidden max-w-3xl w-full mx-auto px-4 sm:px-6 mt-5 no-print">
-    <div id="messageBannerInner" class="rounded-xl border px-4 py-3 text-sm flex items-start justify-between gap-3">
-      <span id="messageBannerText" class="leading-relaxed"></span>
-      <button type="button" onclick="hideMessage()" class="text-current opacity-70 hover:opacity-100 font-bold shrink-0 px-1">✕</button>
-    </div>
-  </div>
+  <main class="page">
+    <div class="container container-narrow">
 
-  <!-- Main Content -->
-  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col justify-center">
-
-    <!-- ===================================================================
-         STATE 1: MINIMAL UPLOAD SCREEN
-    ==================================================================== -->
-    <section id="uploadView" class="w-full max-w-2xl mx-auto space-y-8">
-      <!-- Clean Hero Header -->
-      <header class="text-center space-y-3">
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-50">
-          מחשבון רוחב פס ואחסון
-        </h1>
-        <p class="text-slate-400 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
-          העלה דאטאשיט של מצלמה (PDF או תמונה) וקבל מיד סיכום אוטומטי של רוחב הפס ונפח האחסון.
-        </p>
-      </header>
-
-      <!-- Single Spacious Drop Zone -->
-      <div
-        id="dropZone"
-        role="button"
-        tabindex="0"
-        class="group relative rounded-2xl border-2 border-dashed border-[#1e293b] hover:border-[#3b82f6] bg-[#111827]/90 hover:bg-[#151f32] transition-all duration-200 p-10 sm:p-14 text-center cursor-pointer shadow-lg shadow-black/20"
-      >
-        <input
-          type="file"
-          id="fileInput"
-          accept=".pdf,.png,.jpg,.jpeg,.webp,.txt"
-          class="hidden"
-        />
-        <div class="w-14 h-14 mx-auto mb-5 rounded-2xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center text-[#3b82f6] group-hover:scale-105 transition-transform">
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-          </svg>
-        </div>
-        <p class="text-lg font-bold text-slate-100">
-          גרור לכאן קובץ דאטאשיט או לחץ לבחירה
-        </p>
-        <p class="text-sm text-slate-400 mt-1.5">
-          PDF, תמונה (PNG / JPG / WEBP) או קובץ טקסט — החישוב מתבצע אוטומטית
-        </p>
+      <!-- Inline message banner -->
+      <div id="messageBanner" class="alert alert-info banner no-print" role="status" hidden>
+        <span id="messageBannerText"></span>
+        <button type="button" id="messageClose" class="banner-close" aria-label="סגור הודעה">✕</button>
       </div>
 
-      <!-- Subtle Text Toggle + Example Chips -->
-      <div class="space-y-5 text-center">
-        <div>
-          <button
-            type="button"
-            id="toggleTextModeBtn"
-            onclick="togglePasteArea()"
-            class="text-sm font-medium text-slate-400 hover:text-[#60a5fa] underline underline-offset-4 decoration-slate-700 hover:decoration-blue-400 transition-colors"
-          >
-            או הדבק טקסט מפרט
-          </button>
-        </div>
-
-        <!-- Hidden Compact Paste Area -->
-        <div id="pasteAreaBox" class="hidden text-right bg-[#111827] border border-[#1e293b] rounded-2xl p-4 space-y-3">
-          <textarea
-            id="specTextInput"
-            rows="4"
-            placeholder="הדבק כאן טקסט מהדאטאשיט (למשל: Axis P3265-LVE, 1920x1080, 25/30 fps, H.265, Zipstream, 1/2.8&quot; CMOS)..."
-            class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] p-3.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none resize-y"
-          ></textarea>
-          <div class="flex justify-end">
-            <button
-              type="button"
-              onclick="analyzePastedText()"
-              class="px-5 py-2.5 rounded-xl bg-[#3b82f6] hover:bg-blue-500 text-white text-sm font-bold transition-colors"
-            >
-              נתח טקסט
+      <!-- ===================== STATE 1: UPLOAD ===================== -->
+      <section id="uploadView">
+        <div class="page-head">
+          <div>
+            <span class="eyebrow">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+              מחשבון מצלמות אבטחה
+            </span>
+            <h1 class="page-title">מחשבון רוחב פס ואחסון למצלמות</h1>
+            <p class="page-lead">העלו את הדאטאשיט של המצלמה וקבלו תוך שניות כמה רוחב פס הרשת צריכה וכמה מקום בדיסק נדרש להקלטה.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" id="openApiModalBtn" class="btn btn-sm" aria-label="הגדרות ניתוח AI">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              הגדרות AI
+              <span id="apiKeyDot" class="status-dot" title="מפתח API שמור" hidden></span>
             </button>
           </div>
         </div>
 
-        <!-- 3 Muted Example Chips -->
-        <div class="pt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
-          <span class="ml-1">נסה דוגמה:</span>
-          <button
-            type="button"
-            onclick="loadExample('axis')"
-            class="px-3 py-1.5 rounded-full bg-[#111827] border border-[#1e293b] text-slate-400 hover:text-slate-100 hover:border-slate-600 transition-colors"
-          >
-            Axis P3265-LVE (2MP)
-          </button>
-          <button
-            type="button"
-            onclick="loadExample('hikvision')"
-            class="px-3 py-1.5 rounded-full bg-[#111827] border border-[#1e293b] text-slate-400 hover:text-slate-100 hover:border-slate-600 transition-colors"
-          >
-            Hikvision DS-2CD2347G2 (4MP)
-          </button>
-          <button
-            type="button"
-            onclick="loadExample('hanwha')"
-            class="px-3 py-1.5 rounded-full bg-[#111827] border border-[#1e293b] text-slate-400 hover:text-slate-100 hover:border-slate-600 transition-colors"
-          >
-            Hanwha XNO-8083R (6MP)
-          </button>
-        </div>
-      </div>
-    </section>
+        <div class="card">
+          <label id="dropZone" class="drop-zone" for="fileInput" tabindex="0">
+            <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" hidden />
+            <span class="drop-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            </span>
+            <span class="drop-title">גררו לכאן קובץ דאטאשיט, או לחצו לבחירה</span>
+            <span class="drop-sub">קובץ PDF, תמונה (PNG / JPG / WEBP) או טקסט — החישוב מתחיל אוטומטית</span>
+          </label>
 
-    <!-- ===================================================================
-         LOADING STATE
-    ==================================================================== -->
-    <section id="loadingView" class="hidden w-full max-w-md mx-auto py-20 text-center space-y-5">
-      <div class="w-12 h-12 mx-auto rounded-full border-[3px] border-[#1e293b] border-t-[#3b82f6] animate-spin"></div>
-      <div class="space-y-1">
-        <p class="text-lg font-bold text-slate-100">מנתח את הדאטאשיט ומחשב נתונים...</p>
-        <p id="loadingSubtext" class="text-sm text-slate-400"></p>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         STATE 2: CLEAN EXECUTIVE SUMMARY VIEW
-    ==================================================================== -->
-    <section id="summaryView" class="hidden w-full space-y-7">
-
-      <!-- Header Row: Model Name, Spec Pills, Actions -->
-      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#1e293b]">
-        <div class="space-y-2.5">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h2 id="summaryModelName" class="text-2xl sm:text-3xl font-extrabold text-slate-50 tracking-tight"></h2>
-            <span id="summarySourceTag" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-800/90 text-slate-400 border border-slate-700/80 no-print"></span>
+          <div class="upload-alt">
+            <button type="button" id="toggleTextModeBtn" class="link-btn" aria-expanded="false" aria-controls="pasteAreaBox">אין קובץ? הדביקו טקסט מהמפרט</button>
           </div>
-          <div id="specPillsRow" class="flex flex-wrap gap-2 text-xs font-medium text-slate-300"></div>
-          <p id="confidenceNoteLine" class="hidden text-xs text-slate-400 pt-0.5"></p>
-        </div>
 
-        <div class="flex items-center gap-2.5 shrink-0 no-print">
-          <button
-            type="button"
-            onclick="resetToUpload()"
-            class="px-4 py-2 rounded-xl bg-[#111827] hover:bg-slate-800 border border-[#1e293b] text-slate-200 text-sm font-semibold transition-colors"
-          >
-            העלאת דאטאשיט חדש
-          </button>
-          <button
-            type="button"
-            onclick="window.print()"
-            class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-blue-500 text-white text-sm font-semibold transition-colors"
-          >
-            הדפס / PDF
-          </button>
-        </div>
-      </div>
-
-      <!-- Clean Quick Controls Bar (Resolution, Codec, Cameras, Retention) -->
-      <div class="print-card bg-[#111827] border border-[#1e293b] rounded-2xl p-4 sm:px-5 sm:py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-        <!-- 1. Resolution Selector -->
-        <div class="space-y-1.5">
-          <label for="resolutionSelect" class="block text-xs font-medium text-slate-400 print-muted">רזולוציה</label>
-          <select
-            id="resolutionSelect"
-            class="w-full h-10 rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3 text-xs sm:text-sm font-semibold text-slate-100 outline-none no-print"
-          ></select>
-          <span id="printResolution" class="hidden print:inline text-sm font-bold"></span>
-        </div>
-
-        <!-- 2. Codec Segmented Toggle (H.264 Default / H.265) -->
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-medium text-slate-400 print-muted">קודק דחיסה</span>
-            <span id="h265WarningNote" class="hidden text-[11px] text-amber-400 no-print">לא זוהה בדאטאשיט</span>
+          <div id="pasteAreaBox" class="paste-box" hidden>
+            <label for="specTextInput" class="field-label">טקסט מהדאטאשיט</label>
+            <textarea id="specTextInput" class="textarea" rows="4" placeholder="לדוגמה: Axis P3265-LVE, 1920x1080, 25/30 fps, H.265, Zipstream, 1/2.8&quot; CMOS"></textarea>
+            <div class="paste-actions">
+              <button type="button" id="analyzeTextBtn" class="btn btn-accent">חשב לפי הטקסט</button>
+            </div>
           </div>
-          <div class="grid grid-cols-2 h-10 bg-[#0b1120] border border-[#1e293b] rounded-xl p-1 gap-1 no-print" dir="ltr">
-            <button
-              type="button"
-              id="codecBtnH264"
-              onclick="setCodec('H.264')"
-              class="rounded-lg text-xs font-bold transition-colors"
-            >H.264</button>
-            <button
-              type="button"
-              id="codecBtnH265"
-              onclick="setCodec('H.265')"
-              class="rounded-lg text-xs font-bold transition-colors"
-            >H.265</button>
-          </div>
-          <span id="printCodec" class="hidden print:inline text-sm font-bold" dir="ltr"></span>
         </div>
 
-        <!-- 3. Camera Count Stepper -->
-        <div class="space-y-1.5">
-          <label for="cameraCountInput" class="block text-xs font-medium text-slate-400 print-muted">כמות מצלמות</label>
-          <div class="flex items-center justify-between h-10 bg-[#0b1120] border border-[#1e293b] rounded-xl px-1 no-print">
-            <button
-              type="button"
-              onclick="stepCameras(-1)"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-base transition-colors"
-              aria-label="הפחת מצלמה"
-            >−</button>
-            <input
-              type="number"
-              id="cameraCountInput"
-              min="1"
-              max="5000"
-              value="1"
-              class="w-16 text-center bg-transparent text-sm font-bold text-slate-100 outline-none"
-            />
-            <button
-              type="button"
-              onclick="stepCameras(1)"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-base transition-colors"
-              aria-label="הוסף מצלמה"
-            >+</button>
-          </div>
-          <span id="printCamCount" class="hidden print:inline text-sm font-bold"></span>
+        <div class="examples">
+          <span>או נסו מצלמה לדוגמה:</span>
+          <button type="button" class="chip" data-example="axis">Axis P3265-LVE (2MP)</button>
+          <button type="button" class="chip" data-example="hikvision">Hikvision DS-2CD2347G2 (4MP)</button>
+          <button type="button" class="chip" data-example="hanwha">Hanwha XNO-8083R (6MP)</button>
         </div>
 
-        <!-- 4. Retention Days Stepper -->
-        <div class="space-y-1.5">
-          <label for="retentionDaysInput" class="block text-xs font-medium text-slate-400 print-muted">ימי הקלטה</label>
-          <div class="flex items-center justify-between h-10 bg-[#0b1120] border border-[#1e293b] rounded-xl px-1 no-print">
-            <button
-              type="button"
-              onclick="stepRetention(-1)"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-base transition-colors"
-              aria-label="הפחת יום הקלטה"
-            >−</button>
-            <input
-              type="number"
-              id="retentionDaysInput"
-              min="1"
-              max="3650"
-              value="30"
-              class="w-16 text-center bg-transparent text-sm font-bold text-slate-100 outline-none"
-            />
-            <button
-              type="button"
-              onclick="stepRetention(1)"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-base transition-colors"
-              aria-label="הוסף יום הקלטה"
-            >+</button>
-          </div>
-          <span id="printRetentionDays" class="hidden print:inline text-sm font-bold"></span>
-        </div>
-      </div>
+        <ol class="how-strip">
+          <li><span class="step-num">1</span><span><strong>מעלים דאטאשיט</strong>קובץ PDF, צילום מסך או טקסט מהמפרט.</span></li>
+          <li><span class="step-num">2</span><span><strong>הנתונים מזוהים אוטומטית</strong>רזולוציה, קצב פריימים, דחיסה וחיישן.</span></li>
+          <li><span class="step-num">3</span><span><strong>מקבלים תוצאות</strong>רוחב פס ונפח אחסון — לפי מספר מצלמות וימי הקלטה.</span></li>
+        </ol>
+      </section>
 
-      <!-- 3 Large Ultra-Clear Hero KPI Cards (Reflects Selected Site Row) -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- KPI 1: 24h Average Bandwidth -->
-        <div class="print-card bg-[#111827] border border-[#1e293b] rounded-2xl p-6 flex flex-col justify-between space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-sm font-medium text-slate-400 print-muted">רוחב פס ממוצע (24 שעות)</p>
-            <span id="kpiActiveSceneBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-[#60a5fa] border border-blue-500/30">בינוני</span>
-          </div>
-          <div class="flex items-baseline gap-2" dir="ltr">
-            <span id="kpiAvgValue" class="text-4xl font-extrabold text-slate-50 tracking-tight">0.0</span>
-            <span class="text-base font-semibold text-slate-400 print-muted">Mbps</span>
-          </div>
-          <p id="kpiAvgSubtext" class="text-xs text-slate-400 print-muted pt-3 border-t border-[#1e293b]/80"></p>
-        </div>
+      <!-- ===================== LOADING ===================== -->
+      <section id="loadingView" class="loading" hidden aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loadingTitle" class="loading-title">מנתח את הדאטאשיט...</p>
+        <p id="loadingSubtext" class="loading-sub"></p>
+      </section>
 
-        <!-- KPI 2: Network Peak (Uplink) -->
-        <div class="print-card bg-[#111827] border border-[#1e293b] rounded-2xl p-6 flex flex-col justify-between space-y-4">
-          <p class="text-sm font-medium text-slate-400 print-muted">רוחב פס שיא לרשת (Uplink)</p>
-          <div class="flex items-baseline gap-2" dir="ltr">
-            <span id="kpiPeakValue" class="text-4xl font-extrabold text-[#60a5fa] print-accent tracking-tight">0.0</span>
-            <span class="text-base font-semibold text-slate-400 print-muted">Mbps</span>
-          </div>
-          <p id="kpiPeakSubtext" class="text-xs text-slate-400 print-muted pt-3 border-t border-[#1e293b]/80"></p>
-        </div>
-
-        <!-- KPI 3: Total Storage -->
-        <div class="print-card bg-[#111827] border border-[#1e293b] rounded-2xl p-6 flex flex-col justify-between space-y-4">
-          <p id="kpiStorageTitle" class="text-sm font-medium text-slate-400 print-muted">נפח אחסון ל-30 ימים</p>
-          <div class="flex items-baseline gap-2" dir="ltr">
-            <span id="kpiStorageValue" class="text-4xl font-extrabold text-slate-50 tracking-tight">0</span>
-            <span id="kpiStorageUnit" class="text-base font-semibold text-slate-400 print-muted">GB</span>
-          </div>
-          <p id="kpiStorageSubtext" class="text-xs text-slate-400 print-muted pt-3 border-t border-[#1e293b]/80"></p>
-        </div>
-      </div>
-
-      <!-- Clean 3-Row Scenario Summary Table (Clickable Rows) -->
-      <div class="print-card bg-[#111827] border border-[#1e293b] rounded-2xl overflow-hidden">
-        <div class="px-6 py-4 border-b border-[#1e293b] flex items-center justify-between gap-2">
-          <h3 class="text-base font-bold text-slate-100">פירוט לפי אופי האתר</h3>
-          <span class="text-xs text-slate-400 no-print">לחץ על שורה לעדכון כרטיסי הסיכום</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-right text-sm">
-            <thead>
-              <tr class="text-xs text-slate-400 print-muted border-b border-[#1e293b] bg-[#0b1120]/40">
-                <th class="py-3.5 px-6 font-semibold">אופי אתר</th>
-                <th class="py-3.5 px-4 font-semibold">ממוצע יום / לילה (Mbps)</th>
-                <th class="py-3.5 px-4 font-semibold">שיא לרשת (Mbps)</th>
-                <th id="tableStorageHeader" class="py-3.5 px-6 font-semibold">אחסון ל-30 ימים</th>
-              </tr>
-            </thead>
-            <tbody id="scenarioTableBody" class="divide-y divide-[#1e293b]/70"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Collapsed-by-Default Accordion for Viewing/Correcting Extracted Specs -->
-      <details class="no-print bg-[#111827]/70 border border-[#1e293b] rounded-2xl overflow-hidden">
-        <summary class="px-6 py-4 cursor-pointer list-none flex items-center justify-between text-sm font-medium text-slate-400 hover:text-slate-200 transition-colors select-none">
-          <span>הצג / ערוך נתונים שחולצו מהדאטאשיט</span>
-          <svg class="chevron-icon w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
-        </summary>
-
-        <div class="px-6 pb-6 pt-3 border-t border-[#1e293b] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-          <!-- Model -->
+      <!-- ===================== STATE 2: RESULTS ===================== -->
+      <section id="summaryView" hidden>
+        <div class="summary-head">
           <div>
-            <label for="editModel" class="block text-xs text-slate-400 mb-1.5">שם דגם</label>
-            <input type="text" id="editModel" class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3 py-2 text-slate-100 outline-none" />
+            <div class="summary-title-row">
+              <h1 id="summaryModelName" class="summary-title"></h1>
+              <span id="summarySourceTag" class="pill no-print"></span>
+            </div>
+            <div id="specPillsRow" class="spec-pills"></div>
+            <p id="confidenceNoteLine" class="summary-note" hidden></p>
           </div>
-
-          <!-- FPS -->
-          <div>
-            <label for="editFps" class="block text-xs text-slate-400 mb-1.5">קצב פריימים (FPS)</label>
-            <input type="number" id="editFps" min="1" max="60" class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3 py-2 text-slate-100 outline-none" />
-          </div>
-
-          <!-- Sensor Tier -->
-          <div>
-            <label for="editSensorTier" class="block text-xs text-slate-400 mb-1.5">רמת חיישן לילה</label>
-            <select id="editSensorTier" class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3 py-2 text-slate-100 outline-none">
-              <option value="premium">פרימיום (1/1.2"–1/1.8", רגישות גבוהה)</option>
-              <option value="standard">סטנדרטי (1/2.7"–1/2.8")</option>
-              <option value="basic">בסיסי (1/3" ומטה)</option>
-            </select>
-          </div>
-
-          <!-- Max Bitrate -->
-          <div>
-            <label for="editMaxBitrate" class="block text-xs text-slate-400 mb-1.5">תקרת Bitrate (Mbps, אופציונלי)</label>
-            <input type="number" id="editMaxBitrate" min="0" max="200" step="0.5" placeholder="ללא הגבלה" class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3 py-2 text-slate-100 placeholder:text-slate-600 outline-none" />
-          </div>
-
-          <!-- Smart Compression Toggle -->
-          <div class="sm:col-span-2 lg:col-span-4 pt-1 flex flex-wrap items-center justify-between gap-3">
-            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
-              <input type="checkbox" id="editSmartToggle" class="w-4 h-4 rounded accent-[#3b82f6]" />
-              <span class="text-sm text-slate-200">תמיכה בדחיסה חכמה (Zipstream / WiseStream / H.265+)</span>
-            </label>
-            <input type="text" id="editSmartName" placeholder="שם טכנולוגיה" class="w-48 rounded-lg bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3 py-1.5 text-xs text-slate-200 outline-none" />
+          <div class="page-actions no-print">
+            <button type="button" id="resetBtn" class="btn">דאטאשיט חדש</button>
+            <button type="button" id="printBtn" class="btn btn-accent">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              הדפסה / PDF
+            </button>
           </div>
         </div>
-      </details>
 
-    </section>
+        <div class="stack-lg">
+          <!-- Project settings -->
+          <section class="card" aria-labelledby="controlsTitle">
+            <div class="card-head">
+              <div>
+                <h2 id="controlsTitle" class="card-title">הגדרות הפרויקט</h2>
+                <p class="card-desc">שנו את הערכים — התוצאות מתעדכנות מיד.</p>
+              </div>
+            </div>
+            <div class="controls-grid">
+              <div class="field">
+                <label for="resolutionSelect" class="field-label">רזולוציה</label>
+                <select id="resolutionSelect" class="select no-print"></select>
+                <span id="printResolution" class="print-only"></span>
+              </div>
+
+              <div class="field">
+                <div class="control-label-row">
+                  <span class="field-label" id="codecLabel">קודק דחיסה</span>
+                  <span id="h265WarningNote" class="control-warn no-print" hidden>לא זוהה בדאטאשיט</span>
+                </div>
+                <div class="segmented no-print" role="group" aria-labelledby="codecLabel" dir="ltr">
+                  <button type="button" id="codecBtnH264" data-codec="H.264" aria-pressed="true">H.264</button>
+                  <button type="button" id="codecBtnH265" data-codec="H.265" aria-pressed="false">H.265</button>
+                </div>
+                <span id="printCodec" class="print-only" dir="ltr"></span>
+              </div>
+
+              <div class="field">
+                <label for="cameraCountInput" class="field-label">כמות מצלמות</label>
+                <div class="stepper no-print" dir="ltr">
+                  <button type="button" data-step="cameras" data-delta="-1" aria-label="הפחת מצלמה">−</button>
+                  <input type="number" id="cameraCountInput" min="1" max="5000" value="1" inputmode="numeric" />
+                  <button type="button" data-step="cameras" data-delta="1" aria-label="הוסף מצלמה">+</button>
+                </div>
+                <span id="printCamCount" class="print-only"></span>
+              </div>
+
+              <div class="field">
+                <label for="retentionDaysInput" class="field-label">ימי הקלטה</label>
+                <div class="stepper no-print" dir="ltr">
+                  <button type="button" data-step="retention" data-delta="-1" aria-label="הפחת יום הקלטה">−</button>
+                  <input type="number" id="retentionDaysInput" min="1" max="3650" value="30" inputmode="numeric" />
+                  <button type="button" data-step="retention" data-delta="1" aria-label="הוסף יום הקלטה">+</button>
+                </div>
+                <span id="printRetentionDays" class="print-only"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- KPIs -->
+          <div class="kpi-grid">
+            <div class="card kpi">
+              <div class="kpi-label-row">
+                <span class="kpi-label">רוחב פס ממוצע</span>
+                <span id="kpiActiveSceneBadge" class="pill pill-blue">בינוני</span>
+              </div>
+              <p class="kpi-explain">כמה נתונים המצלמות שולחות בממוצע לאורך יממה.</p>
+              <div class="kpi-value-row" dir="ltr">
+                <span id="kpiAvgValue" class="kpi-value tabular">0.0</span>
+                <span class="kpi-unit">Mbps</span>
+              </div>
+              <p id="kpiAvgSubtext" class="kpi-sub tabular"></p>
+            </div>
+
+            <div class="card kpi is-highlight">
+              <div class="kpi-label-row">
+                <span class="kpi-label">רוחב פס שיא לרשת</span>
+              </div>
+              <p class="kpi-explain">לזה צריך לתכנן את המתג ואת קו התקשורת (Uplink).</p>
+              <div class="kpi-value-row" dir="ltr">
+                <span id="kpiPeakValue" class="kpi-value tabular">0.0</span>
+                <span class="kpi-unit">Mbps</span>
+              </div>
+              <p id="kpiPeakSubtext" class="kpi-sub tabular"></p>
+            </div>
+
+            <div class="card kpi">
+              <div class="kpi-label-row">
+                <span id="kpiStorageTitle" class="kpi-label">נפח אחסון ל-30 ימים</span>
+              </div>
+              <p class="kpi-explain">גודל הדיסק שנדרש בהקלטה רציפה (NVR / שרת).</p>
+              <div class="kpi-value-row" dir="ltr">
+                <span id="kpiStorageValue" class="kpi-value tabular">0</span>
+                <span id="kpiStorageUnit" class="kpi-unit">GB</span>
+              </div>
+              <p id="kpiStorageSubtext" class="kpi-sub tabular"></p>
+            </div>
+          </div>
+
+          <!-- Scenario table -->
+          <section class="card" aria-labelledby="scenarioTitle">
+            <div class="card-head">
+              <div>
+                <h2 id="scenarioTitle" class="card-title">לפי אופי האתר</h2>
+                <p class="card-desc">ככל שיש יותר תנועה בתמונה, המצלמה שולחת יותר נתונים. לחצו על שורה כדי לעדכן את הכרטיסים למעלה.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table table-select">
+                <thead>
+                  <tr>
+                    <th>אופי האתר</th>
+                    <th>ממוצע (יום / לילה)</th>
+                    <th>שיא לרשת</th>
+                    <th id="tableStorageHeader">אחסון ל-30 ימים</th>
+                  </tr>
+                </thead>
+                <tbody id="scenarioTableBody" class="tabular"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Edit extracted specs -->
+          <details class="disclosure no-print">
+            <summary>
+              <span>בדיקה ותיקון של נתוני המצלמה
+                <span class="disclosure-sub">הנתונים שזוהו מהדאטאשיט — אפשר לתקן אם משהו לא מדויק</span>
+              </span>
+            </summary>
+            <div class="disclosure-body">
+              <div class="edit-grid">
+                <div class="field">
+                  <label for="editModel" class="field-label">שם דגם</label>
+                  <input type="text" id="editModel" class="input" />
+                </div>
+                <div class="field">
+                  <label for="editFps" class="field-label">קצב פריימים (FPS)</label>
+                  <input type="number" id="editFps" class="input" min="1" max="60" inputmode="numeric" />
+                </div>
+                <div class="field">
+                  <label for="editSensorTier" class="field-label">איכות חיישן בלילה</label>
+                  <select id="editSensorTier" class="select">
+                    <option value="premium">פרימיום (1/1.2"–1/1.8", רגישות גבוהה)</option>
+                    <option value="standard">סטנדרטי (1/2.7"–1/2.8")</option>
+                    <option value="basic">בסיסי (1/3" ומטה)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="editMaxBitrate" class="field-label">תקרת Bitrate (Mbps)</label>
+                  <input type="number" id="editMaxBitrate" class="input" min="0" max="200" step="0.5" placeholder="ללא הגבלה" inputmode="decimal" />
+                </div>
+                <div class="span-all">
+                  <label class="checkbox">
+                    <input type="checkbox" id="editSmartToggle" />
+                    תמיכה בדחיסה חכמה (Zipstream / WiseStream / H.265+)
+                  </label>
+                  <input type="text" id="editSmartName" class="input" placeholder="שם הטכנולוגיה" aria-label="שם טכנולוגיית הדחיסה החכמה" />
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- How it's calculated -->
+          <details class="disclosure no-print">
+            <summary>
+              <span>איך החישוב עובד?
+                <span class="disclosure-sub">ההנחות שמאחורי המספרים</span>
+              </span>
+            </summary>
+            <div class="disclosure-body">
+              <ul class="method-list">
+                <li><strong>רוחב פס בסיסי</strong> מחושב לפי רזולוציה × קצב פריימים, עם מקדם דחיסה לקודק (H.265 חוסך כ-35% לעומת H.264).</li>
+                <li><strong>דחיסה חכמה</strong> (Zipstream, WiseStream, H.265+) מורידה את הנתונים בעיקר באתרים שקטים.</li>
+                <li><strong>בלילה</strong> רעש התמונה מגדיל את רוחב הפס — פחות בחיישן איכותי, יותר בחיישן בסיסי.</li>
+                <li><strong>שיא לרשת</strong> כולל מרווח לרגעי תנועה, סטרים משני לצפייה ותקורת רשת של 12%. הקו המומלץ מתוכנן לניצולת של 70%.</li>
+                <li><strong>אחסון</strong> = רוחב פס ממוצע ל-24 שעות × מספר ימי ההקלטה × מספר המצלמות.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <!-- Subtle Centered Footer -->
-  <footer class="w-full text-center py-6 px-4 text-xs text-slate-500 border-t border-[#1e293b]/60">
-    נוצר על ידי בר פרץ
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>נוצר על ידי בר פרץ</span>
+      <span>התוצאות הן הערכה הנדסית לתכנון ראשוני — מומלץ לאמת מול נתוני היצרן לפני הזמנת ציוד.</span>
+    </div>
   </footer>
 
-  <!-- Minimal Modal for Optional Gemini API Key -->
-  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="bg-[#111827] border border-[#1e293b] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-100">מפתח Gemini API (אופציונלי)</h3>
-        <button type="button" onclick="closeApiModal()" class="text-slate-400 hover:text-slate-100 text-lg leading-none px-1">✕</button>
-      </div>
-      <p class="text-xs text-slate-400 leading-relaxed">
-        להרצה עצמאית ב-GitHub Pages עם ניתוח AI של תמונות ומפרטים מורכבים. המפתח נשמר מקומית בדפדפן שלך בלבד. ללא מפתח, קבצי PDF וטקסט ינותחו אוטומטית באמצעות המנוע המקומי.
+  <!-- Optional Gemini API key -->
+  <dialog id="apiModal" class="modal" aria-labelledby="apiModalTitle">
+    <div class="modal-head">
+      <h2 id="apiModalTitle">ניתוח AI (אופציונלי)</h2>
+      <button type="button" id="apiModalClose" class="banner-close" aria-label="סגור">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="field-help">
+        עם מפתח Gemini API אפשר לנתח גם צילומי מסך ודאטאשיטים סרוקים. המפתח נשמר רק בדפדפן שלכם.
+        בלי מפתח — קבצי PDF וטקסט מנותחים ישירות בדפדפן, והקובץ לא נשלח לשום מקום.
       </p>
-      <input
-        type="password"
-        id="apiKeyInput"
-        placeholder="AIza..."
-        dir="ltr"
-        class="w-full rounded-xl bg-[#0b1120] border border-[#1e293b] focus:border-[#3b82f6] px-3.5 py-2.5 text-sm text-slate-100 outline-none"
-      />
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <button type="button" onclick="clearApiKey()" class="text-xs text-slate-400 hover:text-rose-400 transition-colors">
-          מחק מפתח שמור
-        </button>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeApiModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors">
-            ביטול
-          </button>
-          <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-blue-500 text-white text-xs font-semibold transition-colors">
-            שמור
-          </button>
-        </div>
+      <label for="apiKeyInput" class="field-label">מפתח Gemini API</label>
+      <input type="password" id="apiKeyInput" class="input" placeholder="AIza..." dir="ltr" autocomplete="off" />
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="apiKeyClear" class="link-btn">מחק מפתח שמור</button>
+      <div class="page-actions">
+        <button type="button" id="apiKeyCancel" class="btn btn-sm">ביטול</button>
+        <button type="button" id="apiKeySave" class="btn btn-sm btn-accent">שמור</button>
       </div>
     </div>
-  </div>
-
-  <script>
-    // =========================================================================
-    // CONFIGURATION & EXAMPLES
-    // =========================================================================
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-
-    const API_KEY_STORAGE = 'cctv_gemini_api_key';
-
-    const STANDARD_RESOLUTIONS = [
-      { label: '12MP', width: 4000, height: 3000 },
-      { label: '8MP / 4K', width: 3840, height: 2160 },
-      { label: '6MP', width: 3072, height: 2048 },
-      { label: '5MP', width: 2592, height: 1944 },
-      { label: '4MP', width: 2560, height: 1440 },
-      { label: '3MP', width: 2048, height: 1536 },
-      { label: '2MP / 1080p', width: 1920, height: 1080 },
-      { label: '1.3MP', width: 1280, height: 960 },
-      { label: '1MP / 720p', width: 1280, height: 720 },
-      { label: 'D1', width: 704, height: 576 }
-    ];
-
-    const EXAMPLES = {
-      axis: {
-        model: 'Axis P3265-LVE',
-        manufacturer: 'Axis',
-        maxWidth: 1920,
-        maxHeight: 1080,
-        fps: 25,
-        supportsH265: true,
-        hasSmartCompression: true,
-        smartName: 'Zipstream',
-        sensorTier: 'premium',
-        sensorLabel: '1/2.8" Lightfinder 2.0',
-        minBitrateMbps: null,
-        maxBitrateMbps: 16,
-        confidenceNote: '',
-        sourceLabel: 'נתוני דוגמה'
-      },
-      hikvision: {
-        model: 'Hikvision DS-2CD2347G2-LU (ColorVu)',
-        manufacturer: 'Hikvision',
-        maxWidth: 2688,
-        maxHeight: 1520,
-        fps: 25,
-        supportsH265: true,
-        hasSmartCompression: true,
-        smartName: 'H.265+',
-        sensorTier: 'premium',
-        sensorLabel: '1/1.8" CMOS',
-        minBitrateMbps: null,
-        maxBitrateMbps: 16,
-        confidenceNote: '',
-        sourceLabel: 'נתוני דוגמה'
-      },
-      hanwha: {
-        model: 'Hanwha XNO-8083R (6MP)',
-        manufacturer: 'Hanwha Vision',
-        maxWidth: 3328,
-        maxHeight: 1872,
-        fps: 25,
-        supportsH265: true,
-        hasSmartCompression: true,
-        smartName: 'WiseStream III',
-        sensorTier: 'premium',
-        sensorLabel: '1/1.8" CMOS',
-        minBitrateMbps: null,
-        maxBitrateMbps: 20,
-        confidenceNote: '',
-        sourceLabel: 'נתוני דוגמה'
-      }
-    };
-
-    const SCENES = [
-      { id: 'quiet', title: 'שקט', shortTitle: 'שקט', subtitle: 'מסדרון / משרד / מחסן', kScene: 0.65, kSmart: 0.55, recommended: false },
-      { id: 'medium', title: 'בינוני', shortTitle: 'בינוני', subtitle: 'חניון / רחוב / פארק', kScene: 1.00, kSmart: 0.72, recommended: true },
-      { id: 'busy', title: 'עמוס', shortTitle: 'עמוס', subtitle: 'כביש ראשי / כיכר / צמחייה', kScene: 1.50, kSmart: 0.90, recommended: false }
-    ];
-
-    const CODEC_FACTOR = { 'H.264': 1.00, 'H.265': 0.65 };
-    const NIGHT_FACTOR = { premium: 1.20, standard: 1.40, basic: 1.70 };
-
-    // App State
-    let currentSpec = null;
-    let selectedWidth = 1920;
-    let selectedHeight = 1080;
-    let selectedCodec = 'H.264'; // ALWAYS default to H.264
-    let activeSceneId = 'medium';
-    let cameraCount = 1;
-    let retentionDays = 30;
-
-    // =========================================================================
-    // UI VIEW MANAGEMENT & MESSAGES
-    // =========================================================================
-    function showView(viewName) {
-      document.getElementById('uploadView').classList.toggle('hidden', viewName !== 'upload');
-      document.getElementById('loadingView').classList.toggle('hidden', viewName !== 'loading');
-      document.getElementById('summaryView').classList.toggle('hidden', viewName !== 'summary');
-    }
-
-    function showMessage(text, type = 'info') {
-      const banner = document.getElementById('messageBanner');
-      const inner = document.getElementById('messageBannerInner');
-      const textEl = document.getElementById('messageBannerText');
-
-      const palette = {
-        error: 'bg-rose-950/70 border-rose-500/40 text-rose-200',
-        warning: 'bg-amber-950/70 border-amber-500/40 text-amber-200',
-        success: 'bg-emerald-950/70 border-emerald-500/40 text-emerald-200',
-        info: 'bg-blue-950/70 border-blue-500/40 text-blue-200'
-      };
-
-      inner.className = `rounded-xl border px-4 py-3 text-sm flex items-start justify-between gap-3 ${palette[type] || palette.info}`;
-      textEl.textContent = text;
-      banner.classList.remove('hidden');
-    }
-
-    function hideMessage() {
-      document.getElementById('messageBanner').classList.add('hidden');
-    }
-
-    function togglePasteArea() {
-      const box = document.getElementById('pasteAreaBox');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden')) {
-        document.getElementById('specTextInput').focus();
-      }
-    }
-
-    function resetToUpload() {
-      hideMessage();
-      document.getElementById('fileInput').value = '';
-      showView('upload');
-    }
-
-    // =========================================================================
-    // API KEY MODAL (localStorage)
-    // =========================================================================
-    function getSavedApiKey() {
-      try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch (e) { return ''; }
-    }
-
-    function updateApiKeyIndicator() {
-      const hasKey = Boolean(getSavedApiKey());
-      document.getElementById('apiKeyDot').classList.toggle('hidden', !hasKey);
-    }
-
-    function openApiModal() {
-      document.getElementById('apiKeyInput').value = getSavedApiKey();
-      document.getElementById('apiModal').classList.remove('hidden');
-      document.getElementById('apiKeyInput').focus();
-    }
-
-    function closeApiModal() {
-      document.getElementById('apiModal').classList.add('hidden');
-    }
-
-    function saveApiKey() {
-      const key = document.getElementById('apiKeyInput').value.trim();
-      try {
-        if (key) localStorage.setItem(API_KEY_STORAGE, key);
-        else localStorage.removeItem(API_KEY_STORAGE);
-      } catch (e) {}
-      updateApiKeyIndicator();
-      closeApiModal();
-      showMessage(key ? 'מפתח ה-API נשמר בדפדפן בהצלחה.' : 'מפתח ה-API הוסר.', 'success');
-    }
-
-    function clearApiKey() {
-      try { localStorage.removeItem(API_KEY_STORAGE); } catch (e) {}
-      document.getElementById('apiKeyInput').value = '';
-      updateApiKeyIndicator();
-      closeApiModal();
-      showMessage('מפתח ה-API נמחק.', 'info');
-    }
-
-    // =========================================================================
-    // ENGINEERING CALCULATION MODEL (BPP-BASED)
-    // =========================================================================
-    function formatMpLabel(w, h) {
-      const mp = (w * h) / 1_000_000;
-      if (mp < 0.6) return 'D1';
-      return `${mp >= 2 ? Math.round(mp) : mp.toFixed(1)}MP`;
-    }
-
-    function populateResolutionDropdown(maxW, maxH) {
-      const select = document.getElementById('resolutionSelect');
-      const maxPixels = maxW * maxH;
-      const maxMpLabel = formatMpLabel(maxW, maxH);
-
-      const options = [
-        {
-          value: `${maxW}x${maxH}`,
-          text: `${maxMpLabel} – ${maxW}×${maxH} (מקסימום)`
-        }
-      ];
-
-      for (const res of STANDARD_RESOLUTIONS) {
-        const px = res.width * res.height;
-        // Strictly smaller than maxPixels and not within ~5% of maxPixels
-        if (px < maxPixels * 0.95) {
-          options.push({
-            value: `${res.width}x${res.height}`,
-            text: `${res.label} – ${res.width}×${res.height}`
-          });
-        }
-      }
-
-      select.innerHTML = options
-        .map(o => `<option value="${o.value}">${o.text}</option>`)
-        .join('');
-      select.value = `${maxW}x${maxH}`;
-    }
-
-    function applyLoadedSpec(spec) {
-      currentSpec = spec;
-      selectedWidth = Math.max(320, Number(spec.maxWidth) || 1920);
-      selectedHeight = Math.max(240, Number(spec.maxHeight) || 1080);
-      selectedCodec = 'H.264'; // Always default to H.264
-      activeSceneId = 'medium';
-      cameraCount = 1;
-      retentionDays = 30;
-
-      populateResolutionDropdown(selectedWidth, selectedHeight);
-      syncEditAccordionInputs();
-      renderSummary();
-      showView('summary');
-    }
-
-    function calculateScene(spec, sceneObj) {
-      const W = Math.max(320, Number(selectedWidth) || 1920);
-      const H = Math.max(240, Number(selectedHeight) || 1080);
-      const fps = Math.max(1, Math.min(60, Number(spec.fps) || 25));
-
-      const base = (W * H * 25 * 0.065) / 1_000_000;
-      const fpsFactor = Math.pow(fps / 25, 0.65);
-      const kCodec = CODEC_FACTOR[selectedCodec] || 1.00;
-      const kSmart = spec.hasSmartCompression ? sceneObj.kSmart : 1.00;
-      const kNight = NIGHT_FACTOR[spec.sensorTier] || 1.40;
-
-      let dayMbps = base * fpsFactor * kCodec * kSmart * sceneObj.kScene;
-      let nightMbps = dayMbps * kNight;
-
-      // Clamp to datasheet bitrate bounds if specified
-      const minCap = Number(spec.minBitrateMbps);
-      const maxCap = Number(spec.maxBitrateMbps);
-      if (minCap && minCap > 0) {
-        dayMbps = Math.max(dayMbps, minCap);
-        nightMbps = Math.max(nightMbps, minCap);
-      }
-      if (maxCap && maxCap > 0) {
-        dayMbps = Math.min(dayMbps, maxCap);
-        nightMbps = Math.min(nightMbps, maxCap);
-      }
-
-      const avg24hMbps = (dayMbps + nightMbps) / 2;
-      const subStreamMbps = Math.min(0.5, avg24hMbps * 0.35);
-      const peakNetMbps = (nightMbps * 1.6 + subStreamMbps) * 1.12;
-      const storagePerDayGB = avg24hMbps * 10.8;
-
-      return { dayMbps, nightMbps, avg24hMbps, peakNetMbps, storagePerDayGB };
-    }
-
-    function formatMbps(val) {
-      if (val >= 100) return val.toFixed(0);
-      if (val >= 10) return val.toFixed(1);
-      return val.toFixed(2);
-    }
-
-    function formatStorageParts(totalGB) {
-      if (totalGB >= 1000) {
-        const tb = totalGB / 1000;
-        return { value: tb >= 100 ? tb.toFixed(0) : tb >= 10 ? tb.toFixed(1) : tb.toFixed(2), unit: 'TB' };
-      }
-      return { value: totalGB >= 100 ? Math.round(totalGB).toString() : totalGB.toFixed(1), unit: 'GB' };
-    }
-
-    function formatStorageInline(totalGB) {
-      const p = formatStorageParts(totalGB);
-      return `${p.value} ${p.unit}`;
-    }
-
-    // =========================================================================
-    // RENDER SUMMARY SCREEN
-    // =========================================================================
-    function renderSummary() {
-      if (!currentSpec) return;
-
-      const maxMpVal = formatMpLabel(currentSpec.maxWidth, currentSpec.maxHeight);
-      const fullTitle = currentSpec.manufacturer && !currentSpec.model.toLowerCase().includes(currentSpec.manufacturer.toLowerCase())
-        ? `${currentSpec.manufacturer} ${currentSpec.model}`
-        : currentSpec.model;
-
-      document.getElementById('summaryModelName').textContent = fullTitle;
-      document.getElementById('summarySourceTag').textContent = currentSpec.sourceLabel || '';
-      document.getElementById('summarySourceTag').classList.toggle('hidden', !currentSpec.sourceLabel);
-
-      // Spec Pills (Detected capabilities)
-      const smartText = currentSpec.hasSmartCompression
-        ? (currentSpec.smartName && currentSpec.smartName !== 'ללא' ? currentSpec.smartName : 'דחיסה חכמה')
-        : null;
-
-      const sensorTierHeb = { premium: 'פרימיום', standard: 'סטנדרטי', basic: 'בסיסי' }[currentSpec.sensorTier] || 'סטנדרטי';
-      const sensorText = currentSpec.sensorLabel
-        ? `חיישן ${currentSpec.sensorLabel}`
-        : `חיישן ${sensorTierHeb}`;
-
-      const pills = [
-        `מקסימום: ${maxMpVal} (${currentSpec.maxWidth}×${currentSpec.maxHeight})`,
-        `${currentSpec.fps} FPS`,
-        sensorText
-      ];
-      if (smartText) pills.push(smartText);
-      if (currentSpec.maxBitrateMbps > 0) pills.push(`תקרה: ${currentSpec.maxBitrateMbps} Mbps`);
-
-      document.getElementById('specPillsRow').innerHTML = pills
-        .map(p => `<span class="px-2.5 py-1 rounded-lg bg-[#111827] border border-[#1e293b] print-card">${escapeHtml(p)}</span>`)
-        .join('');
-
-      const noteEl = document.getElementById('confidenceNoteLine');
-      if (currentSpec.confidenceNote) {
-        noteEl.textContent = currentSpec.confidenceNote;
-        noteEl.classList.remove('hidden');
-      } else {
-        noteEl.classList.add('hidden');
-      }
-
-      // Sync Quick Controls Bar UI
-      const resSelect = document.getElementById('resolutionSelect');
-      const selectedResText = resSelect.options[resSelect.selectedIndex]?.text || `${selectedWidth}×${selectedHeight}`;
-      document.getElementById('printResolution').textContent = selectedResText;
-      document.getElementById('printCodec').textContent = selectedCodec;
-      document.getElementById('cameraCountInput').value = cameraCount;
-      document.getElementById('printCamCount').textContent = cameraCount;
-      document.getElementById('retentionDaysInput').value = retentionDays;
-      document.getElementById('printRetentionDays').textContent = `${retentionDays} ימים`;
-
-      // Codec segmented toggle styles
-      const btn264 = document.getElementById('codecBtnH264');
-      const btn265 = document.getElementById('codecBtnH265');
-      const activeCodecClass = 'rounded-lg text-xs font-bold bg-[#3b82f6] text-white shadow-sm transition-colors';
-      const inactiveCodecClass = 'rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors';
-      btn264.className = selectedCodec === 'H.264' ? activeCodecClass : inactiveCodecClass;
-      btn265.className = selectedCodec === 'H.265' ? activeCodecClass : inactiveCodecClass;
-
-      // Subtle inline note if H.265 is selected when not detected in datasheet
-      const showH265Warn = selectedCodec === 'H.265' && currentSpec.supportsH265 === false;
-      document.getElementById('h265WarningNote').classList.toggle('hidden', !showH265Warn);
-
-      // Compute all 3 scenes
-      const results = SCENES.map(sc => ({ scene: sc, metrics: calculateScene(currentSpec, sc) }));
-      const activeObj = results.find(r => r.scene.id === activeSceneId) || results[1];
-      const activeRes = activeObj.metrics;
-
-      // Update 3 Hero KPI Cards (Active Scene)
-      const totalAvg = activeRes.avg24hMbps * cameraCount;
-      const totalDay = activeRes.dayMbps * cameraCount;
-      const totalNight = activeRes.nightMbps * cameraCount;
-      const totalPeak = activeRes.peakNetMbps * cameraCount;
-      const recommendedLink = Math.ceil(totalPeak / 0.7);
-      const totalDayGB = activeRes.storagePerDayGB * cameraCount;
-      const totalPeriodGB = totalDayGB * retentionDays;
-
-      document.getElementById('kpiActiveSceneBadge').textContent = activeObj.scene.shortTitle;
-      document.getElementById('kpiAvgValue').textContent = formatMbps(totalAvg);
-      document.getElementById('kpiAvgSubtext').textContent = cameraCount > 1
-        ? `${formatMbps(activeRes.avg24hMbps)} Mbps למצלמה  |  יום: ${formatMbps(totalDay)} / לילה: ${formatMbps(totalNight)}`
-        : `יום: ${formatMbps(totalDay)} Mbps  |  לילה: ${formatMbps(totalNight)} Mbps`;
-
-      document.getElementById('kpiPeakValue').textContent = formatMbps(totalPeak);
-      document.getElementById('kpiPeakSubtext').textContent = `כולל שיא, סטרים משני ותקורה 12% • מומלץ קו של לפחות ${recommendedLink} Mbps`;
-
-      const storageFormatted = formatStorageParts(totalPeriodGB);
-      document.getElementById('kpiStorageTitle').textContent = `נפח אחסון ל-${retentionDays} ימים`;
-      document.getElementById('kpiStorageValue').textContent = storageFormatted.value;
-      document.getElementById('kpiStorageUnit').textContent = storageFormatted.unit;
-      document.getElementById('kpiStorageSubtext').textContent = cameraCount > 1
-        ? `${formatStorageInline(totalDayGB)} ליום (סה״כ ל-${cameraCount} מצלמות)`
-        : `${formatStorageInline(totalDayGB)} ליום`;
-
-      // Update 3-Row Scenario Summary Table (Clickable)
-      document.getElementById('tableStorageHeader').textContent = `אחסון ל-${retentionDays} ימים`;
-      document.getElementById('scenarioTableBody').innerHTML = results.map(({ scene, metrics }) => {
-        const avg = metrics.avg24hMbps * cameraCount;
-        const day = metrics.dayMbps * cameraCount;
-        const night = metrics.nightMbps * cameraCount;
-        const peak = metrics.peakNetMbps * cameraCount;
-        const periodGB = metrics.storagePerDayGB * cameraCount * retentionDays;
-        const isSelected = scene.id === activeSceneId;
-
-        const rowClass = isSelected
-          ? 'bg-blue-500/[0.09] print-row-highlight cursor-pointer'
-          : 'hover:bg-slate-800/40 cursor-pointer';
-
-        const badge = scene.recommended
-          ? `<span class="mr-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-[#60a5fa] border border-blue-500/30">מומלץ</span>`
-          : '';
-
-        const activeDot = isSelected
-          ? `<span class="inline-block w-2 h-2 rounded-full bg-[#3b82f6] ml-2 shrink-0"></span>`
-          : `<span class="inline-block w-2 h-2 rounded-full bg-slate-700 ml-2 shrink-0"></span>`;
-
-        return `
-          <tr onclick="setActiveScene('${scene.id}')" class="${rowClass} transition-colors">
-            <td class="py-4 px-6">
-              <div class="font-bold text-slate-100 flex flex-wrap items-center">
-                ${activeDot}<span>${scene.title}</span>${badge}
-              </div>
-              <div class="text-xs text-slate-400 print-muted mt-0.5 mr-4">${scene.subtitle}</div>
-            </td>
-            <td class="py-4 px-4">
-              <div class="font-bold text-slate-100" dir="ltr">${formatMbps(avg)} Mbps</div>
-              <div class="text-xs text-slate-400 print-muted mt-0.5" dir="ltr">${formatMbps(day)} / ${formatMbps(night)}</div>
-            </td>
-            <td class="py-4 px-4">
-              <div class="font-bold text-[#60a5fa] print-accent" dir="ltr">${formatMbps(peak)} Mbps</div>
-            </td>
-            <td class="py-4 px-6">
-              <div class="font-bold text-slate-100" dir="ltr">${formatStorageInline(periodGB)}</div>
-              <div class="text-xs text-slate-400 print-muted mt-0.5">${formatStorageInline(metrics.storagePerDayGB * cameraCount)} ליום</div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function syncEditAccordionInputs() {
-      if (!currentSpec) return;
-      document.getElementById('editModel').value = currentSpec.model || '';
-      document.getElementById('editFps').value = currentSpec.fps || 25;
-      document.getElementById('editSensorTier').value = currentSpec.sensorTier || 'standard';
-      document.getElementById('editMaxBitrate').value = currentSpec.maxBitrateMbps || '';
-      document.getElementById('editSmartToggle').checked = Boolean(currentSpec.hasSmartCompression);
-      document.getElementById('editSmartName').value = currentSpec.smartName || '';
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    // =========================================================================
-    // SCOPE CONTROLS & QUICK EXAMPLES
-    // =========================================================================
-    function setCodec(codec) {
-      selectedCodec = codec;
-      renderSummary();
-    }
-
-    function setActiveScene(sceneId) {
-      activeSceneId = sceneId;
-      renderSummary();
-    }
-
-    function stepCameras(delta) {
-      cameraCount = Math.max(1, Math.min(5000, cameraCount + delta));
-      renderSummary();
-    }
-
-    function stepRetention(delta) {
-      retentionDays = Math.max(1, Math.min(3650, retentionDays + delta));
-      renderSummary();
-    }
-
-    function loadExample(key) {
-      hideMessage();
-      applyLoadedSpec({ ...EXAMPLES[key] });
-    }
-
-    // =========================================================================
-    // DATASHEET ANALYSIS ENGINE (GEMINI API + AUTOMATIC LOCAL FALLBACK)
-    // =========================================================================
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function extractPdfText(file) {
-      if (!window.pdfjsLib) throw new Error('PDF.js not loaded');
-      const buffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-      let text = '';
-      const pagesToRead = Math.min(pdf.numPages, 6);
-      for (let i = 1; i <= pagesToRead; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        text += content.items.map(it => it.str).join(' ') + '\n';
-      }
-      return text;
-    }
-
-    function parseSpecLocally(rawText, fileName = '') {
-      const text = rawText || '';
-
-      // 1. Resolution extraction (explicit WxH first, then MP keywords)
-      let width = 0, height = 0;
-      const resMatches = [...text.matchAll(/\b([1-6]\d{3})\s*[x×*]\s*([1-4]\d{3})\b/gi)];
-      if (resMatches.length) {
-        let bestArea = 0;
-        for (const m of resMatches) {
-          const w = parseInt(m[1], 10);
-          const h = parseInt(m[2], 10);
-          if (w >= 640 && w <= 8192 && h >= 480 && h <= 8192 && w * h > bestArea) {
-            bestArea = w * h;
-            width = w;
-            height = h;
-          }
-        }
-      }
-
-      if (!width) {
-        if (/\b(8\s*MP|4K|UHD)\b/i.test(text)) { width = 3840; height = 2160; }
-        else if (/\b5\s*MP\b/i.test(text)) { width = 2592; height = 1944; }
-        else if (/\b4\s*MP\b/i.test(text)) { width = 2560; height = 1440; }
-        else if (/\b(2\s*MP|1080p|Full\s*HD)\b/i.test(text)) { width = 1920; height = 1080; }
-        else { width = 2560; height = 1440; } // Safe default
-      }
-
-      const megapixels = Math.round(((width * height) / 1_000_000) * 10) / 10;
-
-      // 2. FPS (operational cap at 25)
-      let fps = 25;
-      const fpsMatches = [...text.matchAll(/(\d{1,2})\s*(?:\/\s*(\d{1,2})\s*)?fps\b/gi)];
-      if (fpsMatches.length) {
-        const candidates = fpsMatches
-          .flatMap(m => [parseInt(m[1], 10), m[2] ? parseInt(m[2], 10) : 0])
-          .filter(v => v >= 5 && v <= 60);
-        if (candidates.length) {
-          const maxSupported = Math.max(...candidates);
-          fps = Math.min(25, maxSupported);
-        }
-      }
-
-      // 3. Best efficient codec
-      let bestCodec = 'H.264';
-      // 3. H.265 support detection
-      const supportsH265 = /H\.?\s*265|HEVC/i.test(text);
-
-      // 4. Smart compression detection
-      let hasSmartCompression = false;
-      let smartName = 'ללא';
-      if (/Zipstream/i.test(text)) { hasSmartCompression = true; smartName = 'Zipstream'; }
-      else if (/WiseStream\s*(III|II|3|2)?/i.test(text)) {
-        hasSmartCompression = true;
-        smartName = (text.match(/WiseStream\s*(?:III|II|3|2)?/i) || ['WiseStream'])[0].trim();
-      } else if (/Smart\s*H\.?\s*265\+/i.test(text)) { hasSmartCompression = true; smartName = 'Smart H.265+'; }
-      else if (/H\.?\s*265\+/i.test(text)) { hasSmartCompression = true; smartName = 'H.265+'; }
-      else if (/Smart\s*Codec|Ultra\s*265|U-Code/i.test(text)) { hasSmartCompression = true; smartName = 'Smart Codec'; }
-
-      // 5. Sensor tier & label
-      let sensorTier = 'standard';
-      let sensorLabel = '';
-      const sensorMatch = text.match(/1\s*\/\s*(1\.2|1\.7|1\.8|2\.5|2\.7|2\.8|2\.9|3\.0|3)\s*(?:"|”|''|inch)?/i);
-      const luxMatch = text.match(/\b(0\.00\d+|0\.0\d+|0\.\d+)\s*lux\b/i);
-
-      if (sensorMatch) {
-        sensorLabel = `1/${sensorMatch[1]}" CMOS`;
-      }
-
-      const sensorDenom = sensorMatch ? parseFloat(sensorMatch[1]) : null;
-      const luxVal = luxMatch ? parseFloat(luxMatch[1]) : null;
-
-      if (
-        (sensorDenom && sensorDenom <= 1.9) ||
-        (luxVal !== null && luxVal < 0.005) ||
-        /Lightfinder|ColorVu|DarkFighter|Starlight\+|Full-Color/i.test(text)
-      ) {
-        sensorTier = 'premium';
-      } else if (sensorDenom && sensorDenom >= 3.0) {
-        sensorTier = 'basic';
-      }
-
-      // 6. Max Bitrate (Mbps)
-      let maxBitrateMbps = null;
-      const mbpsMatch = text.match(/(\d{1,2}(?:\.\d+)?)\s*Mbps\b/i);
-      if (mbpsMatch) {
-        const v = parseFloat(mbpsMatch[1]);
-        if (v >= 2 && v <= 100) maxBitrateMbps = v;
-      }
-
-      // 7. Manufacturer & Model Name
-      const knownBrands = ['Axis', 'Hikvision', 'Hanwha', 'Wisenet', 'Dahua', 'Provision-ISR', 'Provision', 'Uniview', 'UNV', 'Bosch', 'Avigilon', 'Pelco', 'Vivotek', 'Ubiquiti', 'Reolink'];
-      let manufacturer = '';
-      for (const b of knownBrands) {
-        if (new RegExp(`\\b${b}\\b`, 'i').test(text) || new RegExp(b, 'i').test(fileName)) {
-          manufacturer = b;
-          break;
-        }
-      }
-
-      let model = '';
-      const modelCodeMatch = text.match(/\b(?:DS-[A-Z0-9-]{4,}|IPC-[A-Z0-9-]{4,}|[PQFMXQ]\d{4}[A-Z0-9-]*|XNO-\d{4}[A-Z0-9-]*|XNV-\d{4}[A-Z0-9-]*|QNO-\d{4}[A-Z0-9-]*|DH-IPC-[A-Z0-9-]+)\b/);
-      if (modelCodeMatch) {
-        model = modelCodeMatch[0];
-      } else if (fileName) {
-        model = fileName.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
-      } else {
-        const firstCleanLine = text.split('\n').map(l => l.trim()).find(l => l.length >= 4 && l.length <= 65);
-        model = firstCleanLine || 'מצלמת אבטחה (מדאטאשיט)';
-      }
-
-      return {
-        model,
-        manufacturer,
-        maxWidth: width,
-        maxHeight: height,
-        fps,
-        supportsH265,
-        hasSmartCompression,
-        smartName,
-        sensorTier,
-        sensorLabel,
-        minBitrateMbps: null,
-        maxBitrateMbps,
-        confidenceNote: 'הנתונים חולצו מקומית מהטקסט. ניתן לבדוק או לדייק אותם בחלק "הצג / ערוך נתונים" למטה.',
-        sourceLabel: 'ניתוח מקומי'
-      };
-    }
-
-    async function callGeminiAnalyzer(parts) {
-      const apiKey = getSavedApiKey(); // Empty string uses Canvas runtime key automatically when available
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const payload = {
-        contents: [{ role: 'user', parts }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              model: { type: 'STRING' },
-              manufacturer: { type: 'STRING' },
-              maxWidth: { type: 'INTEGER' },
-              maxHeight: { type: 'INTEGER' },
-              fps: { type: 'INTEGER' },
-              supportsH265: { type: 'BOOLEAN' },
-              hasSmartCompression: { type: 'BOOLEAN' },
-              smartName: { type: 'STRING' },
-              sensorTier: { type: 'STRING', enum: ['premium', 'standard', 'basic'] },
-              sensorLabel: { type: 'STRING' },
-              minBitrateMbps: { type: 'NUMBER', nullable: true },
-              maxBitrateMbps: { type: 'NUMBER', nullable: true },
-              confidenceNote: { type: 'STRING' }
-            },
-            required: [
-              'model', 'manufacturer', 'maxWidth', 'maxHeight',
-              'fps', 'supportsH265', 'hasSmartCompression', 'smartName',
-              'sensorTier', 'sensorLabel', 'confidenceNote'
-            ]
-          }
-        }
-      };
-
-      // Exponential backoff for transient throttling (429 / 503)
-      const delays = [1000, 2000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        const response = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-          const result = await response.json();
-          const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!rawJson) throw new Error('Empty AI response');
-          const data = JSON.parse(rawJson);
-          // Normalize operational FPS cap at 25
-          data.fps = Math.min(25, Math.max(1, Number(data.fps) || 25));
-          data.sourceLabel = 'ניתוח AI';
-          return data;
-        }
-
-        if ((response.status === 429 || response.status === 503) && attempt < delays.length) {
-          await new Promise(r => setTimeout(r, delays[attempt]));
-          continue;
-        }
-
-        throw new Error(`HTTP ${response.status}`);
-      }
-    }
-
-    const AI_EXTRACTION_PROMPT = `אתה מהנדס מערכות CCTV. נתח את דאטאשיט המצלמה המצורף והחזר JSON מדויק בלבד:
-- model: שם הדגם של המצלמה.
-- manufacturer: שם היצרן.
-- maxWidth, maxHeight: הרזולוציה המקסימלית בפיקסלים (למשל 2560 ו-1440).
-- fps: קצב הפריימים המומלץ לתכנון — קצב הפריימים המקסימלי הנתמך ברזולוציה הראשית, אך מוגבל לכל היותר ל-25 FPS.
-- supportsH265: true אם המצלמה תומכת ב-H.265 / HEVC, אחרת false.
-- hasSmartCompression: true אם מוזכרת דחיסה חכמה כמו Zipstream, WiseStream, H.265+, Smart H.265+, Smart Codec או Ultra 265.
-- smartName: שם הטכנולוגיה (למשל "Zipstream", "WiseStream II", "H.265+") או "ללא".
-- sensorTier: "premium" לחיישני 1/1.2", 1/1.8", רגישות מתחת ל-0.005 Lux או Lightfinder/ColorVu/Starlight+; "standard" ל-1/2.8" או 1/2.7"; "basic" ל-1/3" ומטה.
-- sensorLabel: תווית קצרה כמו 1/1.8" CMOS.
-- minBitrateMbps: גבול Bitrate תחתון ב-Mbps אם מופיע במפרט, אחרת null.
-- maxBitrateMbps: גבול Bitrate עליון ב-Mbps אם מופיע במפרט, אחרת null.
-- confidenceNote: הערה קצרה בעברית רק אם נתון משמעותי היה חסר והוערך (אחרת מחרוזת ריקה "").`;
-
-    async function handleFileUpload(file) {
-      if (!file) return;
-      hideMessage();
-      document.getElementById('loadingSubtext').textContent = file.name;
-      showView('loading');
-
-      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-      const isText = file.type === 'text/plain' || file.name.toLowerCase().endsWith('.txt');
-      const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(file.name);
-
-      try {
-        let spec = null;
-
-        // Primary: Gemini API
-        try {
-          const parts = [];
-          if (isText) {
-            const content = await file.text();
-            parts.push({ text: `${AI_EXTRACTION_PROMPT}\n\n${content}` });
-          } else {
-            const base64 = await fileToBase64(file);
-            parts.push({ text: AI_EXTRACTION_PROMPT });
-            parts.push({ inlineData: { mimeType: file.type || (isPdf ? 'application/pdf' : 'image/png'), data: base64 } });
-          }
-          spec = await callGeminiAnalyzer(parts);
-        } catch (aiErr) {
-          // Automatic Local Fallback
-          if (isPdf) {
-            const pdfText = await extractPdfText(file);
-            if (!pdfText || pdfText.trim().length < 15) {
-              throw new Error('SCANNED_PDF_NO_API');
-            }
-            spec = parseSpecLocally(pdfText, file.name);
-          } else if (isText) {
-            const content = await file.text();
-            spec = parseSpecLocally(content, file.name);
-          } else if (isImage) {
-            throw new Error('IMAGE_NO_API');
-          } else {
-            throw new Error('UNSUPPORTED_FILE');
-          }
-        }
-
-        applyLoadedSpec(spec);
-      } catch (err) {
-        showView('upload');
-        if (err.message === 'IMAGE_NO_API') {
-          showMessage('לניתוח תמונות ישירות ב-GitHub Pages נדרש מפתח Gemini API (באייקון גלגל השיניים למעלה). לחלופין, אפשר להעלות קובץ PDF או להדביק טקסט מהמפרט.', 'warning');
-        } else if (err.message === 'SCANNED_PDF_NO_API') {
-          showMessage('ה-PDF שהועלה נראה כסריקה (תמונה) ללא טקסט לחילוץ מקומי. הוסף מפתח Gemini API בגלגל השיניים למעלה או הדבק את טקסט המפרט.', 'warning');
-        } else {
-          showMessage('לא הצלחנו לקרוא את הקובץ. ודא שזהו קובץ PDF, תמונה או טקסט תקין ונסה שוב.', 'error');
-        }
-      }
-    }
-
-    async function analyzePastedText() {
-      const raw = document.getElementById('specTextInput').value.trim();
-      if (!raw) {
-        showMessage('אנא הדבק טקסט מפרט של המצלמה לפני הניתוח.', 'warning');
-        return;
-      }
-
-      hideMessage();
-      document.getElementById('loadingSubtext').textContent = 'טקסט מפרט';
-      showView('loading');
-
-      try {
-        let spec = null;
-        try {
-          spec = await callGeminiAnalyzer([{ text: `${AI_EXTRACTION_PROMPT}\n\n${raw}` }]);
-        } catch (aiErr) {
-          spec = parseSpecLocally(raw);
-        }
-
-        applyLoadedSpec(spec);
-      } catch (err) {
-        showView('upload');
-        showMessage('אירעה שגיאה בניתוח הטקסט. נסה שוב.', 'error');
-      }
-    }
-
-    // =========================================================================
-    // EVENT BINDINGS & INIT
-    // =========================================================================
-    function init() {
-      updateApiKeyIndicator();
-
-      // Modal Triggers
-      document.getElementById('openApiModalBtn').addEventListener('click', openApiModal);
-      document.getElementById('apiModal').addEventListener('click', e => {
-        if (e.target.id === 'apiModal') closeApiModal();
-      });
-
-      // Drag & Drop / File Selection (Auto-analyzes immediately!)
-      const dropZone = document.getElementById('dropZone');
-      const fileInput = document.getElementById('fileInput');
-
-      dropZone.addEventListener('click', () => fileInput.click());
-      dropZone.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
-      });
-
-      fileInput.addEventListener('change', e => {
-        if (e.target.files && e.target.files[0]) handleFileUpload(e.target.files[0]);
-      });
-
-      dropZone.addEventListener('dragover', e => {
-        e.preventDefault();
-        dropZone.classList.add('border-[#3b82f6]', 'bg-[#151f32]');
-      });
-      dropZone.addEventListener('dragleave', () => {
-        dropZone.classList.remove('border-[#3b82f6]', 'bg-[#151f32]');
-      });
-      dropZone.addEventListener('drop', e => {
-        e.preventDefault();
-        dropZone.classList.remove('border-[#3b82f6]', 'bg-[#151f32]');
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-          handleFileUpload(e.dataTransfer.files[0]);
-        }
-      });
-
-      // Resolution Dropdown Change
-      document.getElementById('resolutionSelect').addEventListener('change', e => {
-        const [w, h] = e.target.value.split('x').map(Number);
-        if (w && h) {
-          selectedWidth = w;
-          selectedHeight = h;
-          renderSummary();
-        }
-      });
-
-      // Direct Camera Count Input
-      document.getElementById('cameraCountInput').addEventListener('input', e => {
-        const val = parseInt(e.target.value, 10);
-        if (!isNaN(val) && val >= 1) {
-          cameraCount = Math.min(5000, val);
-          renderSummary();
-        }
-      });
-
-      // Direct Retention Days Input
-      document.getElementById('retentionDaysInput').addEventListener('input', e => {
-        const val = parseInt(e.target.value, 10);
-        if (!isNaN(val) && val >= 1) {
-          retentionDays = Math.min(3650, val);
-          renderSummary();
-        }
-      });
-
-      // Live Edit Accordion Inputs
-      document.getElementById('editModel').addEventListener('input', e => {
-        if (!currentSpec) return;
-        currentSpec.model = e.target.value || 'מצלמת אבטחה';
-        currentSpec.manufacturer = '';
-        renderSummary();
-      });
-      document.getElementById('editFps').addEventListener('input', e => {
-        if (!currentSpec) return;
-        currentSpec.fps = Math.max(1, Math.min(60, parseInt(e.target.value, 10) || 25));
-        renderSummary();
-      });
-      document.getElementById('editSensorTier').addEventListener('change', e => {
-        if (!currentSpec) return;
-        currentSpec.sensorTier = e.target.value;
-        currentSpec.sensorLabel = '';
-        renderSummary();
-      });
-      document.getElementById('editMaxBitrate').addEventListener('input', e => {
-        if (!currentSpec) return;
-        const v = parseFloat(e.target.value);
-        currentSpec.maxBitrateMbps = (!isNaN(v) && v > 0) ? v : null;
-        renderSummary();
-      });
-      document.getElementById('editSmartToggle').addEventListener('change', e => {
-        if (!currentSpec) return;
-        currentSpec.hasSmartCompression = e.target.checked;
-        renderSummary();
-      });
-      document.getElementById('editSmartName').addEventListener('input', e => {
-        if (!currentSpec) return;
-        currentSpec.smartName = e.target.value.trim();
-        renderSummary();
-      });
-    }
-
-    window.addEventListener('DOMContentLoaded', init);
-  </script>
+  </dialog>
 </body>
 </html>
