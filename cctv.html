@@ -239,8 +239,8 @@
           <!-- Edit extracted specs -->
           <details class="disclosure no-print">
             <summary>
-              <span>בדיקה ותיקון של נתוני המצלמה
-                <span class="disclosure-sub">הנתונים שזוהו מהדאטאשיט — אפשר לתקן אם משהו לא מדויק</span>
+              <span>נתוני המצלמה והנחות האתר
+                <span class="disclosure-sub">נתוני המצלמה שזוהו, שעות לילה ואחוז זמן הקלטה — אפשר לתקן</span>
               </span>
             </summary>
             <div class="disclosure-body">
@@ -265,6 +265,16 @@
                   <label for="editMaxBitrate" class="field-label">תקרת Bitrate (Mbps)</label>
                   <input type="number" id="editMaxBitrate" class="input" min="0" max="200" step="0.5" placeholder="ללא הגבלה" inputmode="decimal" />
                 </div>
+                <div class="field">
+                  <label for="editNightHours" class="field-label">שעות חושך ביממה</label>
+                  <input type="number" id="editNightHours" class="input" min="0" max="24" step="1" value="12" inputmode="numeric" />
+                  <p class="field-help">השעות שבהן המצלמה עובדת במצב לילה. ממוצע שנתי בישראל: כ-12.</p>
+                </div>
+                <div class="field">
+                  <label for="editRecordPercent" class="field-label">אחוז זמן הקלטה</label>
+                  <input type="number" id="editRecordPercent" class="input" min="1" max="100" step="5" value="100" inputmode="numeric" />
+                  <p class="field-help">100% = הקלטה רציפה. בהקלטה לפי תנועה — הערכה של אחוז הזמן שיש תנועה.</p>
+                </div>
                 <div class="span-all">
                   <label class="checkbox">
                     <input type="checkbox" id="editSmartToggle" />
@@ -285,11 +295,13 @@
             </summary>
             <div class="disclosure-body">
               <ul class="method-list">
-                <li><strong>רוחב פס בסיסי</strong> מחושב לפי רזולוציה × קצב פריימים, עם מקדם דחיסה לקודק (H.265 חוסך כ-35% לעומת H.264).</li>
+                <li><strong>רוחב פס בסיסי</strong> מחושב לפי רזולוציה וקצב פריימים. רוחב הפס גדל לאט יותר ממספר הפיקסלים, כי תמונה גדולה נדחסת טוב יותר — למשל מצלמת 4K צורכת בערך פי 3 ממצלמת 1080p, ולא פי 4.</li>
+                <li><strong>קודק:</strong> H.265 חוסך כ-35% לעומת H.264. כשדחיסה חכמה פעילה, החיסכון הנוסף של H.265 קטן יותר (כ-25%), כי שתיהן מנצלות את אותה יתירות בתמונה.</li>
                 <li><strong>דחיסה חכמה</strong> (Zipstream, WiseStream, H.265+) מורידה את הנתונים בעיקר באתרים שקטים.</li>
-                <li><strong>בלילה</strong> רעש התמונה מגדיל את רוחב הפס — פחות בחיישן איכותי, יותר בחיישן בסיסי.</li>
+                <li><strong>בלילה</strong> רעש התמונה מגדיל את רוחב הפס — פחות בחיישן איכותי, יותר בחיישן בסיסי. דחיסה חכמה מסננת חלק גדול מהרעש, ולכן איתה התוספת בלילה קטנה בחצי.</li>
+                <li><strong>ממוצע יומי</strong> משקלל שעות יום ושעות לילה לפי "שעות חושך ביממה".</li>
                 <li><strong>שיא לרשת</strong> כולל מרווח לרגעי תנועה, סטרים משני לצפייה ותקורת רשת של 12%. הקו המומלץ מתוכנן לניצולת של 70%.</li>
-                <li><strong>אחסון</strong> = רוחב פס ממוצע ל-24 שעות × מספר ימי ההקלטה × מספר המצלמות.</li>
+                <li><strong>אחסון</strong> = רוחב פס ממוצע × 24 שעות × אחוז זמן הקלטה × מספר ימי ההקלטה × מספר המצלמות. 1 TB = 1,000 GB.</li>
               </ul>
             </div>
           </details>
